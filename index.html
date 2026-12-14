@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Vice Shores" />
-  <meta name="theme-color" content="#1a0b2e" />
+  <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>Vice Shores</title>
-  <meta name="claude:search" content="Мобильная 3D-игра в открытом мире в духе криминальных экшенов: закатный приморский город, машины, погони с полицией. Игрок ходит, бегает, стреляет, угоняет спорткары, внедорожники и полицейские машины, дрифтует и прыгает с трамплинов. Сенсорное управление, мини-карта, звёзды розыска, неон и пальмы." />
-  <script type="module" crossorigin src="./assets/index-BBjojuRt.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D7AI7pv5.css">
+  <meta name="claude:search" content="Мобильная 3D-игра с реалистичной графикой: дрифт-автодром с зонами клиппинга и счётом очков и открытый приморский город с трафиком, прохожими и полицией. Шесть машин, МКПП со сцеплением, руль и педали на сенсорном экране." />
+  <script type="module" crossorigin src="./assets/index-BAcZu3aD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cf2cPPTZ.css">
 </head>
 <body style="margin: 0; padding: 0; background: #000000">
   <canvas id="game"></canvas>
@@ -24,6 +24,12 @@
     <div id="top-left">
       <div id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
       <div id="health"><div id="health-fill"></div></div>
+      <div id="track-score">
+        <div class="ts-head"><span>ДРИФТ · СЕССИЯ</span><em>ЗОНА ×1.5</em></div>
+        <div id="ts-total">0</div>
+        <div class="ts-row"><span>ЗАХОД</span><b id="ts-run">—</b></div>
+        <div class="ts-row"><span>РЕКОРД</span><b id="ts-best">0</b></div>
+      </div>
       <div id="fps"></div>
     </div>
     <canvas id="minimap" width="300" height="300"></canvas>
@@ -99,7 +105,11 @@
 
   <div id="start">
     <div class="title">VICE<span>SHORES</span></div>
-    <div class="subtitle">открытый город · закат · погони</div>
+    <div class="subtitle">выберите карту</div>
+    <div id="maps">
+      <button class="map-card track" data-map="track"><span class="map-pic"></span><b>АВТОДРОМ</b><small>Дрифт-трасса 1,6 км: шпильки, связки, быстрая прямая. Зоны клиппинга, счёт очков</small></button>
+      <button class="map-card city" data-map="city"><span class="map-pic"></span><b>ОТКРЫТЫЙ ГОРОД</b><small>Трафик, прохожие, оружие, полиция и миссии</small></button>
+    </div>
     <button id="start-btn">ИГРАТЬ</button>
     <label class="fs-check" id="start-fs-row"><input type="checkbox" id="start-fs" checked /> на весь экран</label>
     <div id="ios-hint" class="hidden">iPhone: «Поделиться» → «На экран „Домой“» — игра запустится с иконки на весь экран, без панелей Safari</div>
@@ -143,10 +153,11 @@
       </div>
       <div class="pause-actions">
         <button id="resume" class="primary">Продолжить</button>
+        <button id="change-map">Сменить карту</button>
         <button id="pause-fs">Полный экран</button>
         <button id="reset-progress">Сбросить прогресс</button>
       </div>
-      <p class="pause-hint">Миссии: подъедь к цветным маякам — R (гонка), T (такси), $ (кейсы). Аптечки восстанавливают здоровье. Свои песни: «Добавить треки» → в машине жми «РАДИО», пока не появится «МОЯ МУЗЫКА».</p>
+      <p class="pause-hint"><span class="city-only">Миссии: подъедь к цветным маякам — R (гонка), T (такси), $ (кейсы). Аптечки восстанавливают здоровье. </span><span class="track-only">Очки дрифта: угол × скорость × комбо (растёт каждые 2 с заноса). В жёлтых зонах клиппинга у внешней кромки — ×1.5. Удар о стену сжигает заход. Срыв: клатч-кик (сцепление + газ), ручник или газ в повороте. </span>Свои песни: «Добавить треки» → в машине жми «РАДИО», пока не появится «МОЯ МУЗЫКА».</p>
     </div>
   </div>
   <div id="rotate-hint">Поверните телефон горизонтально ⟳</div>
