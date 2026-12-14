@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vice Shores" />
+  <meta name="theme-color" content="#1a0b2e" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>Vice Shores</title>
+  <meta name="claude:search" content="Мобильная 3D-игра в открытом мире в духе криминальных экшенов: закатный приморский город, машины, погони с полицией. Игрок ходит, бегает, стреляет, угоняет спорткары, внедорожники и полицейские машины, дрифтует и прыгает с трамплинов. Сенсорное управление, мини-карта, звёзды розыска, неон и пальмы." />
+  <script type="module" crossorigin src="./assets/index-MZ2a8xxb.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BZqwp7pn.css">
+</head>
+<body style="margin: 0; padding: 0; background: #000000">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="hurt"></div>
+    <div id="top-left">
+      <div id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div id="health"><div id="health-fill"></div></div>
+      <div id="fps"></div>
+    </div>
+    <canvas id="minimap" width="300" height="300"></canvas>
+    <div id="right-col">
+      <div id="money">$<span id="money-val">0</span></div>
+      <button id="weapon" class="weapon-slot" aria-label="Сменить оружие">
+        <svg class="w-ico" viewBox="0 0 48 24"><path id="w-path" d="" /></svg>
+        <span id="weapon-name">КУЛАКИ</span><span id="weapon-ammo"></span>
+      </button>
+    </div>
+    <div id="interact-menu" class="hidden">
+      <div id="interact-title">Прохожий</div>
+      <div class="im-row">
+        <button class="im-btn" data-act="talk"><b>Поговорить</b><small>поболтать</small></button>
+        <button class="im-btn warn" data-act="provoke"><b>Спровоцировать</b><small>нагрубить</small></button>
+        <button class="im-btn danger" data-act="rob"><b>Ограбить</b><small>нужен пистолет</small></button>
+        <button class="im-close" data-act="close" aria-label="Закрыть">✕</button>
+      </div>
+    </div>
+    <div id="speedo">
+      <canvas id="speedo-gauge" width="240" height="240"></canvas>
+      <div id="speedo-num">0</div>
+      <div id="speedo-unit">KM/H</div>
+    </div>
+    <div id="toast"></div>
+    <div id="car-info" class="hidden"></div>
+    <div id="drift" class="hidden"><i>ДРИФТ</i><b id="drift-pts">0</b><span id="drift-combo">×1</span></div>
+    <div id="objective" class="hidden"><b id="obj-title"></b><span id="obj-text"></span><i id="obj-time"></i></div>
+    <div id="radio-name"></div>
+    <button id="btn-pause" aria-label="Пауза">❚❚</button>
+    <div id="crosshair"></div>
+
+    <!-- Пешком -->
+    <div id="foot-controls" class="controls">
+      <div id="joy-zone"><div id="joy-base"><div id="joy-knob"></div></div></div>
+      <div class="btn-cluster right">
+        <button class="btn big" id="btn-fire" data-key="fire"><span class="ico" id="fire-ico">✊</span><span id="fire-label">УДАР</span></button>
+        <button class="btn" id="btn-jump" data-key="jump"><span class="ico">⤒</span>ПРЫЖОК</button>
+        <button class="btn" id="btn-run" data-key="run"><span class="ico">»</span>БЕГ</button>
+        <button class="btn accent" id="btn-enter" data-key="enter"><span class="ico">🚗</span>СЕСТЬ</button>
+        <button class="btn talk hidden" id="btn-talk" data-key="talk"><span class="ico">…</span>ДЕЙСТВИЕ</button>
+      </div>
+    </div>
+
+    <!-- В машине -->
+    <div id="car-controls" class="controls hidden">
+      <div id="wheel-zone"><canvas id="steer-wheel"></canvas></div>
+      <div id="car-btns">
+        <button class="btn accent small" data-key="exit"><span class="ico">⇱</span>ВЫЙТИ</button>
+        <button class="btn radio small" id="btn-radio"><span class="ico">♫</span>РАДИО</button>
+      </div>
+      <div id="drive-top">
+        <div id="drive-pills">
+          <button id="btn-mtat" class="pill">АКПП</button>
+          <button id="btn-cam" class="pill">КАМЕРА</button>
+          <button id="btn-cruise" class="pill">КРУИЗ</button>
+        </div>
+        <canvas id="tacho"></canvas>
+        <div id="shifter">
+          <button id="gear-up" class="shift-btn">▲<small>+</small></button>
+          <button id="gear-down" class="shift-btn">▼<small>−</small></button>
+        </div>
+      </div>
+      <button id="btn-nitro" aria-label="Нитро"><span>N₂O</span></button>
+      <div id="pedals">
+        <div id="handbrake" class="lever"><div class="lever-arm"><span>РУЧНИК</span></div></div>
+        <div id="pedal-clutch" class="pedal clutch"><b>CLUTCH</b></div>
+        <div id="pedal-brake" class="pedal brake"><b>ТОРМОЗ</b></div>
+        <div id="pedal-gas" class="pedal gas"><b>ГАЗ</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="start">
+    <div class="title">VICE<span>SHORES</span></div>
+    <div class="subtitle">открытый город · закат · погони</div>
+    <button id="start-btn">ИГРАТЬ</button>
+    <label class="fs-check" id="start-fs-row"><input type="checkbox" id="start-fs" checked /> на весь экран</label>
+    <div id="ios-hint" class="hidden">iPhone: «Поделиться» → «На экран „Домой“» — игра запустится с иконки на весь экран, без панелей Safari</div>
+    <div id="loading">Загрузка…</div>
+    <div class="hint"><span class="hint-touch">Телефон: держите горизонтально. Свайп по экрану — камера. В машине: руль крутите пальцем, педали — чем ниже нажатие, тем сильнее.</span><span class="hint-pc"><br/>ПК: WASD, Shift — бег, Пробел — прыжок/ручник, F — сесть/выйти, ЛКМ/Ctrl — огонь/удар, Q — оружие, E — взаимодействие. В машине: A/D — руль, W/S — газ/тормоз, C — сцепление, E/Q — передача ↑/↓, M — МКПП/АКПП, V — камера, X — нитро, L — круиз.</span></div>
+  </div>
+  <div id="fs-help" class="hidden">
+    <div class="pause-card">
+      <h2>ПОЛНЫЙ ЭКРАН</h2>
+      <p id="fs-why">Браузер не дал включить полноэкранный режим.</p>
+      <ul class="fs-tips">
+        <li><b>Android (Chrome):</b> откройте игру на её собственной странице (кнопка «Открыть» / меню ⋮ → «Открыть в браузере») и нажмите «Полный экран» в меню паузы.</li>
+        <li><b>iPhone (Safari):</b> iOS не даёт сайтам полноэкранный режим. Нажмите «Поделиться» → «На экран „Домой“» и запускайте игру с иконки — она откроется на весь экран.</li>
+        <li><b>iPad:</b> «Полный экран» в меню паузы работает в Safari на странице игры.</li>
+      </ul>
+      <div class="pause-actions"><button id="fs-ok" class="primary">Понятно</button></div>
+    </div>
+  </div>
+  <div id="pause" class="hidden">
+    <div class="pause-card">
+      <h2>ПАУЗА</h2>
+      <div id="pause-stats"></div>
+      <div class="setting">
+        <span>Графика</span>
+        <div class="seg" id="quality">
+          <button data-q="auto">Авто</button><button data-q="low">Низкая</button><button data-q="medium">Средняя</button><button data-q="high">Высокая</button>
+        </div>
+      </div>
+      <label class="setting"><span>Чувствительность камеры</span><input type="range" id="sens" min="0.4" max="2" step="0.05" /></label>
+      <label class="setting check"><span>ESP — стабилизация и антипробуксовка (выключи для дрифта газом и burnout)</span><input type="checkbox" id="esp" /></label>
+      <label class="setting check"><span>Антиглох для МКПП (сцепление само проскальзывает)</span><input type="checkbox" id="antistall" /></label>
+      <label class="setting"><span>Громкость музыки</span><input type="range" id="music-volume" min="0" max="1" step="0.05" /></label>
+      <label class="setting"><span>Громкость звуков (мотор, выстрелы)</span><input type="range" id="volume" min="0" max="1" step="0.05" /></label>
+      <div class="setting music">
+        <span>Моя музыка <small id="track-count">треков: 0</small></span>
+        <div class="music-btns">
+          <label class="file-btn">Добавить треки<input type="file" id="track-files" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple /></label>
+          <button id="track-next">Следующий ⏭</button>
+          <button id="track-clear">Очистить</button>
+        </div>
+      </div>
+      <div class="pause-actions">
+        <button id="resume" class="primary">Продолжить</button>
+        <button id="pause-fs">Полный экран</button>
+        <button id="reset-progress">Сбросить прогресс</button>
+      </div>
+      <p class="pause-hint">Миссии: подъедь к цветным маякам — R (гонка), T (такси), $ (кейсы). Аптечки восстанавливают здоровье. Свои песни: «Добавить треки» → в машине жми «РАДИО», пока не появится «МОЯ МУЗЫКА».</p>
+    </div>
+  </div>
+  <div id="rotate-hint">Поверните телефон горизонтально ⟳</div>
+
+</body>
+</html>
